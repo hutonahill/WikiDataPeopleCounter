@@ -12,7 +12,7 @@ class Program {
         while (true) {
             await worker.StartAsync(BatchSize);
             Console.WriteLine($"finished batch of {BatchSize:N0}.");
+            break; // This is just to kick us out after the first batch.
         }
-        
     }
 }

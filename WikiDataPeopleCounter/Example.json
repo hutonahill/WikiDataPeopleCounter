@@ -1,0 +1,632 @@
+﻿[
+  {
+    "id": "Q1001",
+    "labels": {
+      "en": {
+        "value": "Alice Johnson"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q5"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1002",
+    "labels": {
+      "en": {
+        "value": "Bob Smith"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q5"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1003",
+    "labels": {
+      "en": {
+        "value": "Charlie Brown"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q5"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1004",
+    "labels": {
+      "en": {
+        "value": "Diana Carter"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q5"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1005",
+    "labels": {
+      "en": {
+        "value": "Edward Miller"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q5"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1006",
+    "labels": {
+      "en": {
+        "value": "Fiona Davis"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q5"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1007",
+    "labels": {
+      "en": {
+        "value": "George Wilson"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q5"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1008",
+    "labels": {
+      "en": {
+        "value": "Hannah Moore"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q5"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1009",
+    "labels": {
+      "en": {
+        "value": "Ian Taylor"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q5"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1010",
+    "labels": {
+      "en": {
+        "value": "Julia Anderson"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q5"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1011",
+    "labels": {
+      "en": {
+        "value": "Kevin Thomas"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q5"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1012",
+    "labels": {
+      "en": {
+        "value": "Laura Jackson"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q5"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1013",
+    "labels": {
+      "en": {
+        "value": "Michael White"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q5"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1014",
+    "labels": {
+      "en": {
+        "value": "Natalie Harris"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q5"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1015",
+    "labels": {
+      "en": {
+        "value": "Oliver Martin"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q5"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1016",
+    "labels": {
+      "en": {
+        "value": "Paula Thompson"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q5"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1017",
+    "labels": {
+      "en": {
+        "value": "Quentin Garcia"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q5"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1018",
+    "labels": {
+      "en": {
+        "value": "Rachel Martinez"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q5"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1019",
+    "labels": {
+      "en": {
+        "value": "Samuel Robinson"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q5"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1020",
+    "labels": {
+      "en": {
+        "value": "Tina Clark"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q5"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1021",
+    "labels": {
+      "en": {
+        "value": "Umbra City"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q515"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1022",
+    "labels": {
+      "en": {
+        "value": "Vega Corporation"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q4830453"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1023",
+    "labels": {
+      "en": {
+        "value": "Wolf Mountain"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q8502"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1024",
+    "labels": {
+      "en": {
+        "value": "Xenon River"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q4022"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1025",
+    "labels": {
+      "en": {
+        "value": "Yellowstone School"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q3914"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1026",
+    "labels": {
+      "en": {
+        "value": "Victor Young"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q5"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1027",
+    "labels": {
+      "en": {
+        "value": "Wendy King"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q5"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1028",
+    "labels": {
+      "en": {
+        "value": "Xavier Scott"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q5"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1029",
+    "labels": {
+      "en": {
+        "value": "Yvonne Green"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q5"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q1030",
+    "labels": {
+      "en": {
+        "value": "Zachary Baker"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q5"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

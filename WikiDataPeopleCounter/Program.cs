@@ -1,9 +1,18 @@
-﻿namespace WikiDataPeopleCounter;
+﻿using System.Text.Json;
+using SharpCompress.Compressors.BZip2;
 
-class Program
-{
-    static void Main(string[] args)
-    {
-        Console.WriteLine("Hello, World!");
+namespace WikiDataPeopleCounter;
+
+class Program {
+    private const string WikidataFile = @"Example.json.bz2";
+    private const int BatchSize = 10;
+
+    public static async Task Main() {
+        StreamWorker worker = new (WikidataFile, 6);
+        while (true) {
+            await worker.StartAsync(BatchSize);
+            Console.WriteLine($"finished batch of {BatchSize:N0}.");
+        }
+        
     }
 }

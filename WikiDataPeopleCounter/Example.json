@@ -628,5 +628,26 @@
         }
       ]
     }
+  },
+  {
+    "id": "Q1031",
+    "labels": {
+      "en": {
+        "value": "Fiona Davis"
+      }
+    },
+    "claims": {
+      "P31": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": {
+                "id": "Q5"
+              }
+            }
+          }
+        }
+      ]
+    }
   }
 ]

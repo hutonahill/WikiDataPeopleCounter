@@ -40,7 +40,7 @@ public sealed class DatabaseLayer : IDisposable {
 
     private readonly object _lock = new ();
     private SqliteConnection? _connection;
-    private long? _cachedBookmark;
+    private string? _cachedBookmark;
     private bool _disposed;
     
     private SqliteTransaction? _transaction;
@@ -56,39 +56,42 @@ public sealed class DatabaseLayer : IDisposable {
         lock (_lock) { // Lock is technically not needed but is here just in case.
             if (fileExists) {
                 if (!HasValidSQLiteHeader(DatabaseFileName)) {
-                    throw new InvalidOperationException(
-                        $"Database file '{DatabaseFileName}' exists but does not have a valid SQLite header.");
+                    Console.WriteLine($"Database file '{DatabaseFileName}' exists but does not have a " +
+                                      $"valid SQLite header. Deleting file and rebuilding database");
+                    
+                    File.Delete(DatabaseFileName);
+                    
+                    using SqliteConnection tempConnection = new (new SqliteConnectionStringBuilder {
+                        DataSource = DatabaseFileName,
+                        Mode = SqliteOpenMode.ReadWriteCreate
+                    }.ToString());
+                    
+                    tempConnection.Open();
+                    
+                    CreateSchema(tempConnection);
+                    tempConnection.Close();
                 }
                 
-                SqliteConnection? testConnection = null;
-                try {
-                    testConnection = new SqliteConnection($"Data Source={DatabaseFileName};Mode=ReadOnly;");
-                    testConnection.Open();
-                }
-                catch (Exception ex) {
+                if (IsDatabaseInUse(DatabaseFileName)) {
                     throw new InvalidOperationException(
-                        $"Database file '{DatabaseFileName}' exists but could not be opened as a valid SQLite database: {ex.Message}", ex);
-                }
-                finally {
-                    if (testConnection != null) {
-                        if (testConnection.State != System.Data.ConnectionState.Closed) {
-                            testConnection.Close();
-                        }
-                        testConnection.Dispose();
-                    }
+                        $"Database file '{DatabaseFileName}' is currently in use by another process and cannot be opened.");
                 }
             }
             
-            string connectionString = $"Data Source={DatabaseFileName};Pooling=False;";
+            string connectionString = new SqliteConnectionStringBuilder {
+                Pooling = false,
+                DataSource = DatabaseFileName,
+                Mode = SqliteOpenMode.ReadWriteCreate
+            }.ToString();
             
             _connection = new SqliteConnection(connectionString);
             _connection.Open();
             
             if (!fileExists) {
-                CreateSchema();
+                CreateSchema(_connection);
             }
             else {
-                ValidateSchema();
+                ValidateSchema(_connection);
             }
         }
     }
@@ -101,6 +104,11 @@ public sealed class DatabaseLayer : IDisposable {
                 return false;
             }
         }
+        catch (IOException e) when (e.Message.Contains("because it is being used by another process.")) {
+            Console.WriteLine("File being used by another process.");
+            Environment.Exit(1);
+            return true;
+        }
         catch (Exception e){
             Console.WriteLine($"Exception caught when attempting to access Database: \n\t{e.Message}");
             return false;
@@ -110,8 +118,43 @@ public sealed class DatabaseLayer : IDisposable {
         Console.WriteLine(headerText);
         return headerText == "SQLite format 3\0";
     }
+    
+    private static bool IsDatabaseInUse(string filePath) {
+        if (!File.Exists(filePath))
+            throw new FileNotFoundException("Database file not found", filePath);
+        
+        try {
+            // Try opening the database in exclusive mode
+            using SqliteConnection connection = new (
+                new SqliteConnectionStringBuilder {
+                    DataSource = filePath,
+                    Mode = SqliteOpenMode.ReadWriteCreate,
+                    Cache = SqliteCacheMode.Private
+                    
+                }.ToString()
+            );
+            
+            connection.Open();
+            
+            using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = "PRAGMA locking_mode=EXCLUSIVE;";
+            command.ExecuteNonQuery();
+            connection.Close();
+            
+            // If we got this far, we could lock the DB exclusively
+            return false;
+        }
+        catch (SqliteException ex) when (ex.SqliteErrorCode == 5 || ex.SqliteErrorCode == 6) {
+            // SQLITE_BUSY = 5, SQLITE_LOCKED = 6
+            return true;
+        }
+        catch {
+            // Other exceptions, treat as in use
+            return true;
+        }
+    }
 
-    private void CreateSchema() {
+    private void CreateSchema(SqliteConnection connection, SqliteTransaction? transaction = null) {
         string sql = $@"
             CREATE TABLE {TableName_Name} (
                 {ColumnName_Id} INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -123,56 +166,98 @@ public sealed class DatabaseLayer : IDisposable {
 
             CREATE TABLE {TableName_ProjectState} (
                 {ColumnName_Id} INTEGER PRIMARY KEY CHECK({ColumnName_Id} = 1),
-                {ColumnName_Bookmark} INTEGER
+                {ColumnName_Bookmark} TEXT
             );
 
             INSERT INTO {TableName_ProjectState}({ColumnName_Id}, {ColumnName_Bookmark})
             VALUES (1, NULL);
         ";
 
-        using SqliteCommand command = new (sql, _connection, _transaction);
+        using SqliteCommand command = new (sql, connection, transaction);
         command.ExecuteNonQuery();
     }
 
-    private void ValidateSchema() {
-        EnsureTableExists(TableName_Name);
-        EnsureColumnExists(TableName_Name, ColumnName_Value);
-        EnsureColumnExists(TableName_Name, ColumnName_Id);
-        EnsureColumnExists(TableName_Name, ColumnName_Counter);
+    private void ValidateSchema(SqliteConnection connection, SqliteTransaction? transaction = null) {
         
-        EnsureTableExists(TableName_ProjectState);
-        EnsureColumnExists(TableName_ProjectState, ColumnName_Id);
-        EnsureColumnExists(TableName_ProjectState, ColumnName_Bookmark);
-        
-        EnsureProjectStateRowExists();
+        try {
+            EnsureTableExists(TableName_Name, connection, transaction);
+            EnsureColumnExists(TableName_Name, ColumnName_Value, connection, transaction);
+            EnsureColumnExists(TableName_Name, ColumnName_Id, connection, transaction);
+            EnsureColumnExists(TableName_Name, ColumnName_Counter, connection, transaction);
+            
+            EnsureTableExists(TableName_ProjectState, connection, transaction);
+            EnsureColumnExists(TableName_ProjectState, ColumnName_Id, connection, transaction);
+            EnsureColumnExists(TableName_ProjectState, ColumnName_Bookmark, connection, transaction);
+            
+            EnsureProjectStateRowExists();
+        }
+        catch (InvalidDatabaseException e) {
+            Console.WriteLine($"{e.Message}. Rebuilding the database.");
+            DropAllTables();
+            CreateSchema(connection, transaction);
+        }
+    }
+    
+    public void DropAllTables() {
+        lock (_lock) {
+            EnsureNotDisposed();
+            
+            if (_connection == null) return;
+            
+            // Start a transaction for safety
+            StartTransaction();
+            
+            // Get all user tables
+            List<string> tables = new ();
+            using (SqliteCommand cmd = new (
+                       // Notice this creates a vulnerability where tables beginning with sqlite_ won't be targeted by this.
+                       // Probably fine, but something to notice.
+                       "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%';", 
+                       _connection,
+                       _transaction
+                   )
+            ) {
+                using SqliteDataReader reader = cmd.ExecuteReader();
+                while (reader.Read()) {
+                    tables.Add(reader.GetString(0));
+                }
+            }
+            
+            // Drop each table
+            foreach (string table in tables) {
+                using SqliteCommand dropCmd = new ($"DROP TABLE IF EXISTS {table};", _connection, _transaction);
+                dropCmd.ExecuteNonQuery();
+            }
+            
+            Commit(); // Commit the transaction
+        }
     }
 
-    private void EnsureTableExists(string tableName) {
+    private void EnsureTableExists(string tableName, SqliteConnection connection, SqliteTransaction? transaction = null) {
         lock (_lock) {
             const string tableKey = "@table";
             using SqliteCommand command = new (
                 $"SELECT name FROM sqlite_master WHERE type='table' AND name={tableKey};", 
-                _connection,
-                _transaction
+                connection, transaction
             );
             
             command.Parameters.AddWithValue(tableKey, tableName);
     
             object? result = command.ExecuteScalar();
             if (result == null) {
-                throw new InvalidOperationException($"Required table '{tableName}' is missing from the database.");
+                throw new InvalidDatabaseException($"Required table '{tableName}' is missing from the database.");
             }
         }
         
         
     }
     
-    private void EnsureColumnExists(string tableName, string columnName) {
+    private void EnsureColumnExists(string tableName, string columnName, SqliteConnection connection, SqliteTransaction? transaction = null) {
         lock (_lock) {
             EnsureNotDisposed();
             
             string sql = $"PRAGMA table_info({tableName});";
-            using SqliteCommand command = new (sql, _connection, _transaction);
+            using SqliteCommand command = new (sql, connection, transaction);
             using SqliteDataReader reader = command.ExecuteReader();
             
             bool found = false;
@@ -184,9 +269,8 @@ public sealed class DatabaseLayer : IDisposable {
                 }
             }
             
-            if (!found)
-            {
-                throw new InvalidOperationException(
+            if (!found) {
+                throw new InvalidDatabaseException(
                     $"Column '{columnName}' does not exist in table '{tableName}'.");
             }
         }
@@ -200,7 +284,7 @@ public sealed class DatabaseLayer : IDisposable {
         );
         long count = (long)command.ExecuteScalar()!;
         if (count == 0) {
-            using var insert = new SqliteCommand(
+            using SqliteCommand insert = new (
                 $"INSERT INTO {TableName_ProjectState}({ColumnName_Id}, {ColumnName_Bookmark}) VALUES (1, NULL);",
                 _connection,
                 _transaction
@@ -209,12 +293,12 @@ public sealed class DatabaseLayer : IDisposable {
         }
     }
 
-    public long GetBookmark() {
+    public string? GetBookmark() {
         lock (_lock) {
             EnsureNotDisposed();
 
-            if (_cachedBookmark.HasValue) {
-                return _cachedBookmark.Value;
+            if (!string.IsNullOrEmpty(_cachedBookmark)) {
+                return _cachedBookmark;
             }
 
             using SqliteCommand command = new (
@@ -223,14 +307,23 @@ public sealed class DatabaseLayer : IDisposable {
                 _transaction
             );
             object? result = command.ExecuteScalar();
-
-            long bookmark = (result != null && result != DBNull.Value) ? Convert.ToInt64(result) : 0;
+            
+            if (!(result is null or DBNull) && result is string) {
+                throw new InvalidOperationException(
+                    $"Expected the database to return a string but got a '{result.GetType()}' instead."
+                );
+            }
+            
+            string? bookmark = result != DBNull.Value
+                ? (string?) result
+                : null;   
+            
             _cachedBookmark = bookmark;
             return bookmark;
         }
     }
 
-    public void SaveBookmark(long bookmark) {
+    public void SaveBookmark(string? bookmark) {
         lock (_lock) {
             EnsureNotDisposed();
             
@@ -409,3 +502,5 @@ public sealed class DatabaseLayer : IDisposable {
         Dispose(false);
     }
 }
+
+public class InvalidDatabaseException(string message) : Exception(message){}

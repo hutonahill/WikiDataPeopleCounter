@@ -51,8 +51,14 @@ public sealed class GetNameWorker : IDisposable {
         }
 
         string? name = GetEnglishName(_entity);
+        
         if (!string.IsNullOrWhiteSpace(name)) {
-            _dbWorker.Enqueue(new DbRequest(name));
+            try {
+                _dbWorker.Enqueue(new DbRequest(name));
+            }
+            catch (ObjectDisposedException) {
+                // dbWorker has been disposed; skip this request.
+            }
         }
     }
 

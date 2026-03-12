@@ -34,7 +34,7 @@ public class DbWorker : IDisposable {
     private bool _disposed;
     private readonly CancellationTokenSource _cts = new();
     
-    public long? Bookmark { get; set; }
+    public string? Bookmark { get; set; }
     
     public DbWorker() {
         // Start a transaction immediately
@@ -64,15 +64,15 @@ public class DbWorker : IDisposable {
                     waitTime = Math.Min(waitTime + incrementTime, maxWaitTime);
                     if (waitTime == maxWaitTime) {
                         Console.WriteLine("DbWorker at maximum wait time.");
-                    }   
-                    continue;
+                    }
                 }
-                
-                // Reset wait after getting an item
-                waitTime = incrementTime;
-                
-                // Add the name (handles upsert internally)
-                _db.AddName(request.Name);
+                else {
+                    // Reset wait after getting an item
+                    waitTime = incrementTime;
+                    
+                    // Add the name (handles upsert internally)
+                    _db.AddName(request.Name);
+                }
             }
             catch (OperationCanceledException) {
                 // Shutdown requested
@@ -107,7 +107,7 @@ public class DbWorker : IDisposable {
         }
         
         if (Bookmark != null) {
-            _db.SaveBookmark(Bookmark ?? throw new UnreachableException("Just checked this isnt null."));
+            _db.SaveBookmark(Bookmark ?? throw new UnreachableException("Just checked this is not null."));
         }
         
         // Commit any remaining changes

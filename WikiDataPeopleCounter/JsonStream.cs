@@ -59,10 +59,6 @@ public sealed class JsonStream : IDisposable {
         }
     }
     
-    public long GetBookmark() {
-        return _fileStream.Position;
-    }
-    
     public void Dispose() {
         if (!_disposed) {
             _disposed = true;
